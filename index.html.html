@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuesioner Validasi Pasar SEAVITA Activ - Kelompok 13 SB IPB</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        seaweed: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        ipb: {
+                            blue: '#004B87',
+                            light: '#E6F0F8',
+                            accent: '#0072CE'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-seaweed-200 selection:text-seaweed-900 min-h-screen flex flex-col">
+
+    <!-- Top Sticky Progress Bar -->
+    <div class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-seaweed-600 to-ipb-blue flex items-center justify-center text-white font-display font-bold text-sm shadow-sm">
+                    SA
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-seaweed-700 block leading-none">SEAVITA Activ</span>
+                    <span class="text-[11px] text-slate-500 font-medium">Kelompok 13 • SB IPB University</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 flex-1 max-w-xs justify-end">
+                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div id="progressBar" class="bg-gradient-to-r from-seaweed-500 to-ipb-accent h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+                <span id="progressText" class="text-xs font-semibold text-slate-600 whitespace-nowrap">0/10</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast / Notification Banner -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Google Sheets Configuration Status Banner -->
+    <div id="configBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-start sm:items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-start sm:items-center gap-2.5">
+                <i data-lucide="database" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0"></i>
+                <div>
+                    <span class="font-bold">Mode Uji Coba Lokal:</span> URL Google Sheets belum dikonfigurasi (<code class="px-1.5 py-0.5 rounded bg-amber-100 font-mono text-[11px]">GOOGLE_SCRIPT_URL</code>). Jawaban tetap bisa diisi dan diunduh via CSV.
+                </div>
+            </div>
+            <button type="button" id="closeConfigBannerBtn" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-200/70 transition-colors shrink-0" title="Tutup pemberitahuan">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        
+        <!-- Survey Form View -->
+        <div id="surveyView" class="space-y-6">
+            
+            <!-- Header Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                <div class="h-3 bg-gradient-to-r from-ipb-blue via-seaweed-600 to-seaweed-400"></div>
+                <div class="p-6 sm:p-8">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ipb-light text-ipb-blue text-xs font-semibold mb-4">
+                        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                        <span>Riset Akademik • Sekolah Bisnis IPB University</span>
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                        KUESIONER VALIDASI PASAR SEAVITA ACTIV
+                    </h1>
+                    <p class="mt-2 text-base sm:text-lg font-medium text-seaweed-700">
+                        Analisis Kebutuhan dan Preferensi Konsumen terhadap Suplemen Gummy Berbasis Rumput Laut
+                    </p>
+                    
+                    <div class="mt-5 p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/80 text-sm sm:text-[15px] text-slate-600 leading-relaxed space-y-2">
+                        <p>
+                            Halo! Kami dari <strong class="text-slate-800 font-semibold">Kelompok 13, Sekolah Bisnis IPB University</strong>, sedang melakukan survei untuk mengembangkan <strong class="text-seaweed-700 font-semibold">SEAVITA Activ</strong>, yaitu konsep suplemen berbentuk gummy berbasis rumput laut yang ditujukan bagi konsumen aktif dan penggiat olahraga.
+                        </p>
+                        <p>
+                            Survei ini bertujuan memahami permasalahan, kebutuhan, serta preferensi konsumen terhadap produk tersebut. Pengisian membutuhkan waktu sekitar <strong class="text-slate-800 font-medium">2–3 menit</strong>. Seluruh jawaban digunakan untuk kepentingan akademik.
+                        </p>
+                        <p class="font-medium text-slate-800 pt-1">
+                            Terima kasih atas partisipasi Anda!
+                        </p>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between text-xs text-rose-600 font-medium">
+                        <span>* Menunjukkan pertanyaan wajib diisi</span>
+                        <span class="text-slate-400">Estimasi: ± 2 menit</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Start -->
+            <form id="seavitaForm" novalidate class="space-y-8">
+
+                <!-- SECTION A -->
+                <section class="space-y-4">
+                    <div class="flex items-center gap-3 px-1">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-ipb-blue text-white font-display font-bold text-sm shadow-sm">A</span>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight">PROFIL DAN VALIDASI MASALAH</h2>
+                    </div>
+
+                    <!-- Q1 -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q1">
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                1. Seberapa sering Anda melakukan olahraga dalam satu minggu? <span class="text-rose-500">*</span>
+                            </label>
+                        </div>
+                        <div class="space-y-2.5" role="radiogroup">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q1" value="Tidak pernah" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Tidak pernah</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q1" value="1 kali" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">1 kali</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q1" value="2–3 kali" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">2–3 kali</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q1" value="4 kali atau lebih" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">4 kali atau lebih</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon pilih salah satu jawaban.
+                        </p>
+                    </div>
+
+                    <!-- Q2 (Max 2) -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                2. Apa kendala yang paling sering Anda alami saat atau setelah berolahraga? <span class="text-rose-500">*</span>
+                            </label>
+                            <span id="q2-counter" class="inline-flex items-center self-start sm:self-center px-2.5 py-1 rounded-md bg-seaweed-50 text-seaweed-700 border border-seaweed-200 text-xs font-semibold whitespace-nowrap">
+                                Dipilih: 0 / Maks. 2
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3 -mt-2">Boleh memilih maksimal 2 opsi</p>
+                        <div class="space-y-2.5">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q2" value="Mudah lelah atau stamina menurun" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Mudah lelah atau stamina menurun</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q2" value="Membutuhkan waktu untuk memulihkan tenaga" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Membutuhkan waktu untuk memulihkan tenaga</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q2" value="Merasa lapar berlebihan setelah olahraga" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Merasa lapar berlebihan setelah olahraga</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q2" value="Kesulitan menjaga pola makan atau berat badan" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Kesulitan menjaga pola makan atau berat badan</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q2" value="Tidak mengalami kendala berarti" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Tidak mengalami kendala berarti</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Pilih minimal 1 dan maksimal 2 kendala.
+                        </p>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q3">
+                        <div class="mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                3. Seberapa penting bagi Anda untuk mengatasi kendala tersebut? <span class="text-rose-500">*</span>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q3" value="Tidak penting" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Tidak penting</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q3" value="Cukup penting" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Cukup penting</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q3" value="Penting" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Penting</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q3" value="Sangat penting" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Sangat penting</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon pilih tingkat kepentingan.
+                        </p>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q4">
+                        <div class="mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                4. Bagaimana biasanya Anda mengatasi kendala tersebut? <span class="text-rose-500">*</span>
+                            </label>
+                        </div>
+                        <div class="space-y-2.5" role="radiogroup">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q4" value="Mengonsumsi makanan atau minuman" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Mengonsumsi makanan atau minuman</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q4" value="Mengonsumsi suplemen olahraga" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Mengonsumsi suplemen olahraga</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q4" value="Mengatur pola makan dan istirahat" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Mengatur pola makan dan istirahat</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q4" value="Tidak melakukan penanganan khusus" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Tidak melakukan penanganan khusus</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon pilih salah satu cara penanganan.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- SECTION B -->
+                <section class="space-y-4 pt-2">
+                    <div class="flex items-center gap-3 px-1">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-seaweed-600 text-white font-display font-bold text-sm shadow-sm">B</span>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight">KEBUTUHAN DAN INOVASI NILAI</h2>
+                    </div>
+
+                    <!-- Q5 (Max 2) -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                5. Apa yang paling Anda prioritaskan ketika memilih produk suplemen? <span class="text-rose-500">*</span>
+                            </label>
+                            <span id="q5-counter" class="inline-flex items-center self-start sm:self-center px-2.5 py-1 rounded-md bg-seaweed-50 text-seaweed-700 border border-seaweed-200 text-xs font-semibold whitespace-nowrap">
+                                Dipilih: 0 / Maks. 2
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3 -mt-2">Pilih maksimal 2 prioritas utama</p>
+                        <div class="space-y-2.5">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q5" value="Manfaat dan efektivitas" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Manfaat dan efektivitas</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q5" value="Keamanan dan kualitas bahan" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Keamanan dan kualitas bahan</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q5" value="Harga terjangkau" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Harga terjangkau</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q5" value="Praktis dikonsumsi" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Praktis dikonsumsi</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="checkbox" name="q5" value="Rasa yang enak" class="w-4 h-4 rounded text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Rasa yang enak</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Pilih minimal 1 dan maksimal 2 prioritas.
+                        </p>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q6">
+                        <div class="mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                6. Bentuk suplemen apa yang paling Anda sukai? <span class="text-rose-500">*</span>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q6" value="Minuman" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Minuman</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q6" value="Serbuk" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Serbuk</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q6" value="Tablet/kapsul" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Tablet/kapsul</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q6" value="Gummy" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Gummy</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon pilih bentuk suplemen yang paling disukai.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- SECTION C -->
+                <section class="space-y-4 pt-2">
+                    <div class="flex items-center gap-3 px-1">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-ipb-blue text-white font-display font-bold text-sm shadow-sm">C</span>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight">VALIDASI KONSEP SEAVITA ACTIV</h2>
+                    </div>
+
+                    <!-- Product Concept Highlight Box -->
+                    <div class="bg-gradient-to-br from-seaweed-800 to-ipb-blue rounded-2xl p-6 sm:p-7 text-white shadow-md relative overflow-hidden">
+                        <div class="relative z-10">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-seaweed-100 text-xs font-semibold mb-3">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>Deskripsi Konsep Produk</span>
+                            </div>
+                            <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-2">
+                                Apa itu SEAVITA Activ?
+                            </h3>
+                            <p class="text-sm sm:text-[15px] text-seaweed-50 leading-relaxed">
+                                <strong class="text-white font-semibold">SEAVITA Activ</strong> merupakan konsep suplemen berbentuk gummy berbasis ekstrak rumput laut Indonesia. Produk ini dikembangkan untuk menawarkan alternatif konsumsi suplemen yang praktis, dengan eksplorasi potensi kandungan nutrisi rumput laut untuk mendukung kebutuhan konsumen aktif dan penggiat olahraga.
+                            </p>
+                            <div class="mt-4 pt-3 border-t border-white/15 flex items-start gap-2 text-xs text-seaweed-200">
+                                <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-seaweed-300"></i>
+                                <span>Catatan: Produk masih dalam tahap pengembangan dan manfaat spesifiknya memerlukan pengujian lebih lanjut.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q7 -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q7">
+                        <div class="mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                7. Seberapa tertarik Anda terhadap konsep produk SEAVITA Activ tersebut? <span class="text-rose-500">*</span>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q7" value="Tidak tertarik" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Tidak tertarik</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q7" value="Cukup tertarik" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Cukup tertarik</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q7" value="Tertarik" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Tertarik</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q7" value="Sangat tertarik" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Sangat tertarik</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon pilih tingkat ketertarikan Anda.
+                        </p>
+                    </div>
+
+                    <!-- Q8 -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q8">
+                        <div class="mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                8. Apa hal yang paling membuat Anda tertarik atau justru ragu terhadap produk ini? <span class="text-rose-500">*</span>
+                            </label>
+                        </div>
+                        <div class="space-y-2.5" role="radiogroup">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q8" value="Bentuk gummy yang praktis" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Bentuk gummy yang praktis</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q8" value="Bahan baku rumput laut lokal" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Bahan baku rumput laut lokal</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q8" value="Manfaat produk belum terbukti" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Manfaat produk belum terbukti</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q8" value="Kekhawatiran terhadap rasa, keamanan, atau kualitas" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Kekhawatiran terhadap rasa, keamanan, atau kualitas</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon pilih salah satu faktor di atas.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- SECTION D -->
+                <section class="space-y-4 pt-2">
+                    <div class="flex items-center gap-3 px-1">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-seaweed-600 text-white font-display font-bold text-sm shadow-sm">D</span>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight">POTENSI PASAR DAN KEPERCAYAAN</h2>
+                    </div>
+
+                    <!-- Q9 -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q9">
+                        <div class="mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                9. Jika produk telah teruji aman dan memiliki izin edar yang sesuai, apakah Anda bersedia mencoba SEAVITA Activ? <span class="text-rose-500">*</span>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q9" value="Ya" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Ya</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q9" value="Mungkin" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Mungkin</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q9" value="Tidak" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Tidak</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon pilih kesediaan Anda untuk mencoba produk.
+                        </p>
+                    </div>
+
+                    <!-- Q10 -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="q10">
+                        <div class="mb-4">
+                            <label class="text-base font-semibold text-slate-900 leading-snug">
+                                10. Apa faktor terpenting yang membuat Anda percaya dan bersedia membeli produk ini? <span class="text-rose-500">*</span>
+                            </label>
+                        </div>
+                        <div class="space-y-2.5" role="radiogroup">
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q10" value="Hasil pengujian dan bukti ilmiah" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Hasil pengujian dan bukti ilmiah</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q10" value="Izin edar dan sertifikasi halal" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Izin edar dan sertifikasi halal</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q10" value="Harga yang terjangkau" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Harga yang terjangkau</span>
+                            </label>
+                            <label class="option-item flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-seaweed-400 hover:bg-seaweed-50/40 cursor-pointer transition-all">
+                                <input type="radio" name="q10" value="Rekomendasi ahli atau ulasan konsumen" class="w-4 h-4 text-seaweed-600 border-slate-300 focus:ring-seaweed-500">
+                                <span class="ml-3 text-sm sm:text-base text-slate-700 font-medium">Rekomendasi ahli atau ulasan konsumen</span>
+                            </label>
+                        </div>
+                        <p class="error-msg hidden mt-3 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon pilih faktor kepercayaan terpenting.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Action Buttons -->
+                <div class="pt-4 pb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <button type="button" id="resetBtn" class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Kosongkan Formulir</span>
+                    </button>
+                    <button type="submit" id="submitBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl text-base font-bold text-white bg-gradient-to-r from-seaweed-600 to-ipb-blue hover:from-seaweed-700 hover:to-ipb-blue disabled:opacity-60 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                        <span id="submitBtnText">Kirim Jawaban Survei</span>
+                        <i id="submitBtnIcon" data-lucide="send" class="w-4 h-4"></i>
+                        <svg id="submitSpinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Thank You & Researcher Summary View (Hidden initially) -->
+        <div id="thankYouView" class="hidden space-y-6">
+            <!-- Confirmation Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                <div class="h-3 bg-gradient-to-r from-seaweed-500 to-ipb-blue"></div>
+                <div class="p-8 sm:p-10 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-seaweed-100 text-seaweed-700 flex items-center justify-center mx-auto mb-5 shadow-inner">
+                        <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                        Jawaban Berhasil Tercatat!
+                    </h2>
+                    <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-xl mx-auto leading-relaxed">
+                        Terima kasih telah meluangkan waktu untuk berpartisipasi dalam survei ini. Jawaban Anda sangat membantu pengembangan <strong class="text-seaweed-700 font-semibold">SEAVITA Activ</strong>.
+                    </p>
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-medium">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                            <span id="submissionTimestamp">Waktu pengisian: -</span>
+                        </div>
+                        <div id="syncStatusBadge" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-seaweed-50 text-seaweed-800 border border-seaweed-200 text-xs font-semibold">
+                            <i data-lucide="cloud-check" class="w-3.5 h-3.5"></i>
+                            <span id="syncStatusText">Tersinkronisasi ke Google Sheets</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Researcher Export & Recap Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-ipb-blue">Panel Rekap Peneliti</span>
+                        <h3 class="font-display text-lg font-bold text-slate-900 mt-0.5">Ringkasan Jawaban Responden</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="copySummaryBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Salin Teks</span>
+                        </button>
+                        <button type="button" id="downloadCsvBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-seaweed-600 hover:bg-seaweed-700 text-white transition-colors flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                            <span>Unduh CSV</span>
+                        </button>
+                        <button type="button" id="downloadJsonBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-ipb-blue hover:bg-slate-800 text-white transition-colors flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="file-code" class="w-3.5 h-3.5"></i>
+                            <span>Unduh JSON</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary List -->
+                <div id="summaryList" class="divide-y divide-slate-100 mt-2">
+                    <!-- Populated via JS -->
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-200 flex justify-center">
+                    <button type="button" id="fillAgainBtn" class="px-6 py-3 rounded-xl text-sm font-semibold text-seaweed-700 bg-seaweed-50 hover:bg-seaweed-100 border border-seaweed-200 transition-colors flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Isi Kuesioner untuk Responden Berikutnya</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-6 mt-auto">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-medium text-slate-700">Kelompok 13 • Sekolah Bisnis IPB University</p>
+            <p>Kuesioner Validasi Pasar SEAVITA Activ • Kepentingan Akademik</p>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // KONFIGURASI INTEGRASI GOOGLE SHEETS
+        // Tempel URL Web App dari Google Apps Script di bawah ini
+        // =========================================================================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyUJ6B-3ZLUU_WTMfWhAXUfhLCGV-2bVIvjpaFLrqxFHAFZuNdx4gWRtuLTaYI3Pi7pMA/exec';
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Tampilkan banner peringatan jika URL Google Apps Script belum diganti
+        const configBanner = document.getElementById('configBanner');
+        const isGoogleSheetsConfigured = GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbyUJ6B-3ZLUU_WTMfWhAXUfhLCGV-2bVIvjpaFLrqxFHAFZuNdx4gWRtuLTaYI3Pi7pMA/exec' && GOOGLE_SCRIPT_URL.startsWith('http');
+        if (!isGoogleSheetsConfigured && configBanner) {
+            configBanner.classList.remove('hidden');
+        }
+
+        document.getElementById('closeConfigBannerBtn')?.addEventListener('click', () => {
+            configBanner.classList.add('hidden');
+        });
+
+        // Question Metadata for Summary & Export
+        const questionMeta = [
+            { id: 'q1', section: 'A', label: '1. Frekuensi olahraga dalam satu minggu' },
+            { id: 'q2', section: 'A', label: '2. Kendala yang paling sering dialami saat/setelah olahraga (Maks. 2)' },
+            { id: 'q3', section: 'A', label: '3. Tingkat kepentingan mengatasi kendala tersebut' },
+            { id: 'q4', section: 'A', label: '4. Cara biasa mengatasi kendala tersebut' },
+            { id: 'q5', section: 'B', label: '5. Prioritas utama memilih produk suplemen (Maks. 2)' },
+            { id: 'q6', section: 'B', label: '6. Bentuk suplemen yang paling disukai' },
+            { id: 'q7', section: 'C', label: '7. Tingkat ketertarikan terhadap konsep SEAVITA Activ' },
+            { id: 'q8', section: 'C', label: '8. Hal yang paling membuat tertarik atau ragu' },
+            { id: 'q9', section: 'D', label: '9. Kesediaan mencoba jika teruji aman & berizin edar' },
+            { id: 'q10', section: 'D', label: '10. Faktor terpenting kepercayaan & keputusan membeli' }
+        ];
+
+        let latestSubmission = null;
+        let isSubmitting = false;
+
+        // Custom Toast Notification Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const bgMap = {
+                success: 'bg-seaweed-800 text-white border-seaweed-700',
+                error: 'bg-rose-600 text-white border-rose-500',
+                warning: 'bg-amber-600 text-white border-amber-500'
+            };
+            const iconMap = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                warning: 'alert-triangle'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 ${bgMap[type] || bgMap.success}`;
+            toast.innerHTML = `
+                <i data-lucide="${iconMap[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+                <span class="flex-1 leading-snug">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Set Loading State pada tombol kirim
+        function setSubmittingState(loading) {
+            isSubmitting = loading;
+            const submitBtn = document.getElementById('submitBtn');
+            const submitBtnText = document.getElementById('submitBtnText');
+            const submitBtnIcon = document.getElementById('submitBtnIcon');
+            const submitSpinner = document.getElementById('submitSpinner');
+
+            submitBtn.disabled = loading;
+            if (loading) {
+                submitBtnText.textContent = isGoogleSheetsConfigured ? 'Mengirim ke Google Sheets...' : 'Memproses Jawaban...';
+                submitBtnIcon.classList.add('hidden');
+                submitSpinner.classList.remove('hidden');
+            } else {
+                submitBtnText.textContent = 'Kirim Jawaban Survei';
+                submitBtnIcon.classList.remove('hidden');
+                submitSpinner.classList.add('hidden');
+            }
+        }
+
+        // Form Validation & Submission to Google Sheets
+        document.getElementById('seavitaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isSubmitting) return;
+
+            let firstInvalidCard = null;
+            let isValid = true;
+            const formData = {};
+
+            questionMeta.forEach(q => {
+                const card = document.querySelector(`.question-card[data-q="${q.id}"]`);
+                const errorMsg = card.querySelector('.error-msg');
+                const checkedInputs = Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`));
+
+                let qValid = checkedInputs.length > 0;
+                if ((q.id === 'q2' || q.id === 'q5') && checkedInputs.length > 2) {
+                    qValid = false;
+                }
+
+                if (!qValid) {
+                    isValid = false;
+                    card.classList.add('border-rose-400', 'ring-2', 'ring-rose-100');
+                    errorMsg.classList.remove('hidden');
+                    if (!firstInvalidCard) firstInvalidCard = card;
+                } else {
+                    card.classList.remove('border-rose-400', 'ring-2', 'ring-rose-100');
+                    errorMsg.classList.add('hidden');
+                    formData[q.id] = checkedInputs.map(i => i.value);
+                }
+            });
+
+            if (!isValid) {
+                showToast('Mohon lengkapi semua pertanyaan wajib yang ditandai merah.', 'error');
+                if (firstInvalidCard) {
+                    firstInvalidCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            // Siapkan payload data
+            const now = new Date();
+            const timestampStr = now.toLocaleString('id-ID', {
+                dateStyle: 'full',
+                timeStyle: 'short'
+            });
+
+            latestSubmission = {
+                survey: 'Kuesioner Validasi Pasar SEAVITA Activ - Kelompok 13 SB IPB',
+                timestamp: now.toISOString(),
+                timestampFormatted: timestampStr,
+                responses: formData
+            };
+
+            setSubmittingState(true);
+            const syncBadge = document.getElementById('syncStatusBadge');
+            const syncText = document.getElementById('syncStatusText');
+
+            try {
+                if (isGoogleSheetsConfigured) {
+                    // Kirim data via POST dengan text/plain agar menghindari preflight CORS di Google Apps Script
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8',
+                        },
+                        body: JSON.stringify(latestSubmission)
+                    });
+
+                    syncBadge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-seaweed-50 text-seaweed-800 border border-seaweed-200 text-xs font-semibold';
+                    syncText.textContent = 'Terkirim ke Google Sheets';
+                    showToast('Terima kasih! Jawaban berhasil dikirim ke Google Sheets.', 'success');
+                } else {
+                    // Simulasi jeda singkat untuk mode uji coba lokal
+                    await new Promise(resolve => setTimeout(resolve, 400));
+                    syncBadge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold';
+                    syncText.textContent = 'Mode Lokal (Silakan Unduh CSV Cadangan)';
+                    showToast('Jawaban tercatat secara lokal. Gunakan tombol Unduh CSV di bawah.', 'success');
+                }
+
+                renderSummary(latestSubmission);
+                document.getElementById('surveyView').classList.add('hidden');
+                document.getElementById('thankYouView').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            } catch (error) {
+                console.error('Gagal mengirim ke Google Sheets:', error);
+                showToast('Koneksi gagal saat mengirim ke Google Sheets. Pastikan internet aktif atau unduh CSV cadangan.', 'error');
+                
+                // Tetap tampilkan halaman ringkasan agar data responden tidak hilang dan bisa diunduh via CSV
+                syncBadge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-xs font-semibold';
+                syncText.textContent = 'Gagal Sinkronisasi Online (Simpan CSV Cadangan)';
+                renderSummary(latestSubmission);
+                document.getElementById('surveyView').classList.add('hidden');
+                document.getElementById('thankYouView').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } finally {
+                setSubmittingState(false);
+            }
+        });
+
+        // Update Option Styling on Selection
+        function updateOptionStyles() {
+            document.querySelectorAll('.option-item').forEach(label => {
+                const input = label.querySelector('input');
+                if (input.checked) {
+                    label.classList.add('border-seaweed-600', 'bg-seaweed-50/80', 'ring-1', 'ring-seaweed-500');
+                    label.classList.remove('border-slate-200');
+                } else {
+                    label.classList.remove('border-seaweed-600', 'bg-seaweed-50/80', 'ring-1', 'ring-seaweed-500');
+                    label.classList.add('border-slate-200');
+                }
+            });
+        }
+
+        // Update Progress Bar
+        function updateProgress() {
+            let answeredCount = 0;
+            questionMeta.forEach(q => {
+                const checked = document.querySelectorAll(`input[name="${q.id}"]:checked`);
+                if (checked.length > 0) {
+                    answeredCount++;
+                    // Clear error state if answered validly
+                    const card = document.querySelector(`.question-card[data-q="${q.id}"]`);
+                    card.classList.remove('border-rose-400', 'ring-2', 'ring-rose-100');
+                    card.querySelector('.error-msg').classList.add('hidden');
+                }
+            });
+
+            const percentage = (answeredCount / 10) * 100;
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = `${answeredCount}/10`;
+        }
+
+        // Enforce Strict Max 2 Checkboxes for Q2 & Q5
+        function setupCheckboxLimit(name, counterId, labelText) {
+            const checkboxes = document.querySelectorAll(`input[name="${name}"]`);
+            const counterEl = document.getElementById(counterId);
+
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    const checkedBoxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+                    
+                    if (checkedBoxes.length > 2) {
+                        e.target.checked = false;
+                        showToast(`Maksimal 2 pilihan untuk ${labelText}. Hapus salah satu pilihan terlebih dahulu.`, 'warning');
+                    }
+
+                    const currentCount = document.querySelectorAll(`input[name="${name}"]:checked`).length;
+                    counterEl.textContent = `Dipilih: ${currentCount} / Maks. 2`;
+                    
+                    if (currentCount === 2) {
+                        counterEl.classList.remove('bg-seaweed-50', 'text-seaweed-700', 'border-seaweed-200');
+                        counterEl.classList.add('bg-ipb-light', 'text-ipb-blue', 'border-ipb-blue/30');
+                    } else {
+                        counterEl.classList.add('bg-seaweed-50', 'text-seaweed-700', 'border-seaweed-200');
+                        counterEl.classList.remove('bg-ipb-light', 'text-ipb-blue', 'border-ipb-blue/30');
+                    }
+
+                    updateOptionStyles();
+                    updateProgress();
+                });
+            });
+        }
+
+        setupCheckboxLimit('q2', 'q2-counter', 'Pertanyaan No. 2');
+        setupCheckboxLimit('q5', 'q5-counter', 'Pertanyaan No. 5');
+
+        // Listen to all radio changes
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                updateOptionStyles();
+                updateProgress();
+            });
+        });
+
+        // Reset Form Handler
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('seavitaForm').reset();
+            document.getElementById('q2-counter').textContent = 'Dipilih: 0 / Maks. 2';
+            document.getElementById('q5-counter').textContent = 'Dipilih: 0 / Maks. 2';
+            document.querySelectorAll('.question-card').forEach(card => {
+                card.classList.remove('border-rose-400', 'ring-2', 'ring-rose-100');
+                card.querySelector('.error-msg').classList.add('hidden');
+            });
+            updateOptionStyles();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Formulir telah dikosongkan.', 'success');
+        });
+
+        // Render Summary View
+        function renderSummary(data) {
+            document.getElementById('submissionTimestamp').textContent = `Waktu pengisian: ${data.timestampFormatted}`;
+            const summaryList = document.getElementById('summaryList');
+            summaryList.innerHTML = '';
+
+            questionMeta.forEach(q => {
+                const answers = data.responses[q.id] || [];
+                const answerHtml = answers.map(ans => 
+                    `<span class="inline-block px-3 py-1 rounded-lg bg-seaweed-50 text-seaweed-800 border border-seaweed-200/80 text-xs sm:text-sm font-semibold mr-1.5 mt-1">${ans}</span>`
+                ).join('');
+
+                const row = document.createElement('div');
+                row.className = 'py-3.5 flex flex-col gap-1';
+                row.innerHTML = `
+                    <span class="text-xs sm:text-sm font-medium text-slate-500">${q.label}</span>
+                    <div class="mt-0.5">${answerHtml}</div>
+                `;
+                summaryList.appendChild(row);
+            });
+        }
+
+        // Copy Summary to Clipboard (Using fallback execCommand for iFrame compatibility)
+        document.getElementById('copySummaryBtn').addEventListener('click', () => {
+            if (!latestSubmission) return;
+            
+            let text = `REKAP KUESIONER VALIDASI PASAR SEAVITA ACTIV\n`;
+            text += `Kelompok 13 - Sekolah Bisnis IPB University\n`;
+            text += `Waktu: ${latestSubmission.timestampFormatted}\n`;
+            text += `--------------------------------------------------\n`;
+            
+            questionMeta.forEach(q => {
+                const ans = (latestSubmission.responses[q.id] || []).join('; ');
+                text += `${q.label}\nJawaban: ${ans}\n\n`;
+            });
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Ringkasan jawaban berhasil disalin ke clipboard!', 'success');
+            } catch (err) {
+                showToast('Gagal menyalin teks.', 'error');
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // Download CSV
+        document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+            if (!latestSubmission) return;
+
+            const headers = ['Timestamp', ...questionMeta.map(q => `"${q.label}"`)];
+            const values = [
+                `"${latestSubmission.timestampFormatted}"`,
+                ...questionMeta.map(q => `"${(latestSubmission.responses[q.id] || []).join('; ')}"`)
+            ];
+
+            const csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n" + values.join(",");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `SEAVITA_Activ_Responden_${Date.now()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File CSV berhasil diunduh.', 'success');
+        });
+
+        // Download JSON
+        document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+            if (!latestSubmission) return;
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(latestSubmission, null, 2));
+            const link = document.createElement("a");
+            link.setAttribute("href", dataStr);
+            link.setAttribute("download", `SEAVITA_Activ_Responden_${Date.now()}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File JSON berhasil diunduh.', 'success');
+        });
+
+        // Fill Again for Next Respondent
+        document.getElementById('fillAgainBtn').addEventListener('click', () => {
+            document.getElementById('seavitaForm').reset();
+            document.getElementById('q2-counter').textContent = 'Dipilih: 0 / Maks. 2';
+            document.getElementById('q5-counter').textContent = 'Dipilih: 0 / Maks. 2';
+            updateOptionStyles();
+            updateProgress();
+            
+            document.getElementById('thankYouView').classList.add('hidden');
+            document.getElementById('surveyView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
