@@ -594,9 +594,13 @@
         // Initialize Lucide Icons
         lucide.createIcons();
 
-        // Tampilkan banner peringatan jika URL Google Apps Script belum diganti
+        // Tampilkan banner peringatan hanya jika URL Google Apps Script belum diisi
         const configBanner = document.getElementById('configBanner');
-        const isGoogleSheetsConfigured = GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbyUJ6B-3ZLUU_WTMfWhAXUfhLCGV-2bVIvjpaFLrqxFHAFZuNdx4gWRtuLTaYI3Pi7pMA/exec' && GOOGLE_SCRIPT_URL.startsWith('http');
+        const isGoogleSheetsConfigured = Boolean(
+            GOOGLE_SCRIPT_URL &&
+            GOOGLE_SCRIPT_URL !== 'GANTI_DENGAN_URL_WEB_APP_ANDA' &&
+            GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/')
+        );
         if (!isGoogleSheetsConfigured && configBanner) {
             configBanner.classList.remove('hidden');
         }
