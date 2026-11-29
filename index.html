@@ -61,7 +61,7 @@
                 <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
                     <div id="progressBar" class="bg-gradient-to-r from-seaweed-500 to-ipb-accent h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
                 </div>
-                <span id="progressText" class="text-xs font-semibold text-slate-600 whitespace-nowrap">0/10</span>
+                <span id="progressText" class="text-xs font-semibold text-slate-600 whitespace-nowrap">0/13</span>
             </div>
         </div>
     </div>
@@ -127,8 +127,64 @@
             <!-- Form Start -->
             <form id="seavitaForm" novalidate class="space-y-8">
 
-                <!-- SECTION A -->
+                <!-- IDENTITAS RESPONDEN -->
                 <section class="space-y-4">
+                    <div class="flex items-center gap-3 px-1">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-800 text-white font-display font-bold text-sm shadow-sm">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </span>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight">IDENTITAS RESPONDEN</h2>
+                    </div>
+
+                    <!-- Nama Lengkap -->
+                    <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="nama" data-type="text">
+                        <label for="input-nama" class="block text-base font-semibold text-slate-900 leading-snug mb-3">
+                            Nama Lengkap <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="input-nama" name="nama" placeholder="Masukkan nama lengkap Anda" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-seaweed-600 focus:ring-2 focus:ring-seaweed-500/20 transition-all">
+                        <p class="error-msg hidden mt-2.5 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon isi nama lengkap Anda.
+                        </p>
+                    </div>
+
+                    <!-- Umur & Profesi Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Umur -->
+                        <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="umur" data-type="number">
+                            <label for="input-umur" class="block text-base font-semibold text-slate-900 leading-snug mb-3">
+                                Umur (Tahun) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="number" id="input-umur" name="umur" min="10" max="100" placeholder="Contoh: 21" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-seaweed-600 focus:ring-2 focus:ring-seaweed-500/20 transition-all">
+                            <p class="error-msg hidden mt-2.5 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                                <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon isi umur yang valid (10–100).
+                            </p>
+                        </div>
+
+                        <!-- Profesi -->
+                        <div class="question-card bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/90 transition-all" data-q="profesi" data-type="select">
+                            <label for="input-profesi" class="block text-base font-semibold text-slate-900 leading-snug mb-3">
+                                Profesi / Pekerjaan <span class="text-rose-500">*</span>
+                            </label>
+                            <select id="input-profesi" name="profesi" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm sm:text-base text-slate-800 focus:outline-none focus:border-seaweed-600 focus:ring-2 focus:ring-seaweed-500/20 transition-all">
+                                <option value="">-- Pilih Profesi --</option>
+                                <option value="Pelajar / Mahasiswa">Pelajar / Mahasiswa</option>
+                                <option value="Karyawan Swasta">Karyawan Swasta</option>
+                                <option value="PNS / ASN / BUMN">PNS / ASN / BUMN</option>
+                                <option value="Wirausaha / Pengusaha">Wirausaha / Pengusaha</option>
+                                <option value="Atlet / Pelatih / Instruktur Olahraga">Atlet / Pelatih / Instruktur Olahraga</option>
+                                <option value="Freelancer / Pekerja Lepas">Freelancer / Pekerja Lepas</option>
+                                <option value="Ibu Rumah Tangga">Ibu Rumah Tangga</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                            <p class="error-msg hidden mt-2.5 text-xs font-medium text-rose-600 flex items-center gap-1.5">
+                                <i data-lucide="alert-circle" class="w-4 h-4"></i> Mohon pilih profesi Anda.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION A -->
+                <section class="space-y-4 pt-2">
                     <div class="flex items-center gap-3 px-1">
                         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-ipb-blue text-white font-display font-bold text-sm shadow-sm">A</span>
                         <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight">PROFIL DAN VALIDASI MASALAH</h2>
@@ -611,6 +667,9 @@
 
         // Question Metadata for Summary & Export
         const questionMeta = [
+            { id: 'nama', section: 'Identitas', type: 'text', label: 'Nama Lengkap' },
+            { id: 'umur', section: 'Identitas', type: 'number', label: 'Umur (Tahun)' },
+            { id: 'profesi', section: 'Identitas', type: 'select', label: 'Profesi / Pekerjaan' },
             { id: 'q1', section: 'A', label: '1. Frekuensi olahraga dalam satu minggu' },
             { id: 'q2', section: 'A', label: '2. Kendala yang paling sering dialami saat/setelah olahraga (Maks. 2)' },
             { id: 'q3', section: 'A', label: '3. Tingkat kepentingan mengatasi kendala tersebut' },
@@ -690,11 +749,26 @@
             questionMeta.forEach(q => {
                 const card = document.querySelector(`.question-card[data-q="${q.id}"]`);
                 const errorMsg = card.querySelector('.error-msg');
-                const checkedInputs = Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`));
+                let qValid = false;
 
-                let qValid = checkedInputs.length > 0;
-                if ((q.id === 'q2' || q.id === 'q5') && checkedInputs.length > 2) {
-                    qValid = false;
+                if (q.type === 'text' || q.type === 'select') {
+                    const inputEl = document.querySelector(`[name="${q.id}"]`);
+                    const val = inputEl ? inputEl.value.trim() : '';
+                    qValid = val.length > 0;
+                    if (qValid) formData[q.id] = [val];
+                } else if (q.type === 'number') {
+                    const inputEl = document.querySelector(`[name="${q.id}"]`);
+                    const val = inputEl ? inputEl.value.trim() : '';
+                    const num = Number(val);
+                    qValid = val.length > 0 && !isNaN(num) && num >= 10 && num <= 100;
+                    if (qValid) formData[q.id] = [`${num} tahun`];
+                } else {
+                    const checkedInputs = Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`));
+                    qValid = checkedInputs.length > 0;
+                    if ((q.id === 'q2' || q.id === 'q5') && checkedInputs.length > 2) {
+                        qValid = false;
+                    }
+                    if (qValid) formData[q.id] = checkedInputs.map(i => i.value);
                 }
 
                 if (!qValid) {
@@ -705,7 +779,6 @@
                 } else {
                     card.classList.remove('border-rose-400', 'ring-2', 'ring-rose-100');
                     errorMsg.classList.add('hidden');
-                    formData[q.id] = checkedInputs.map(i => i.value);
                 }
             });
 
@@ -797,8 +870,20 @@
         function updateProgress() {
             let answeredCount = 0;
             questionMeta.forEach(q => {
-                const checked = document.querySelectorAll(`input[name="${q.id}"]:checked`);
-                if (checked.length > 0) {
+                let isAnswered = false;
+                if (q.type === 'text' || q.type === 'select') {
+                    const el = document.querySelector(`[name="${q.id}"]`);
+                    isAnswered = el && el.value.trim().length > 0;
+                } else if (q.type === 'number') {
+                    const el = document.querySelector(`[name="${q.id}"]`);
+                    const num = el ? Number(el.value) : 0;
+                    isAnswered = el && el.value.trim().length > 0 && num >= 10 && num <= 100;
+                } else {
+                    const checked = document.querySelectorAll(`input[name="${q.id}"]:checked`);
+                    isAnswered = checked.length > 0;
+                }
+
+                if (isAnswered) {
                     answeredCount++;
                     // Clear error state if answered validly
                     const card = document.querySelector(`.question-card[data-q="${q.id}"]`);
@@ -807,10 +892,20 @@
                 }
             });
 
-            const percentage = (answeredCount / 10) * 100;
+            const totalQuestions = questionMeta.length;
+            const percentage = (answeredCount / totalQuestions) * 100;
             document.getElementById('progressBar').style.width = `${percentage}%`;
-            document.getElementById('progressText').textContent = `${answeredCount}/10`;
+            document.getElementById('progressText').textContent = `${answeredCount}/${totalQuestions}`;
         }
+
+        // Listen to text, number, and select inputs for Identitas Responden
+        ['nama', 'umur', 'profesi'].forEach(id => {
+            const el = document.querySelector(`[name="${id}"]`);
+            if (el) {
+                el.addEventListener('input', updateProgress);
+                el.addEventListener('change', updateProgress);
+            }
+        });
 
         // Enforce Strict Max 2 Checkboxes for Q2 & Q5
         function setupCheckboxLimit(name, counterId, labelText) {
